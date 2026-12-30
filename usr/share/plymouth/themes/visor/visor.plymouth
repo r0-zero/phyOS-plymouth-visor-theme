@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=phyOS Visor
+Description=Amber targeting display locking onto the phyOS logo while data scrolls past
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/visor
+ScriptFile=/usr/share/plymouth/themes/visor/visor.script

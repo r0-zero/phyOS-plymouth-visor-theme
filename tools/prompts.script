@@ -1,0 +1,111 @@
+
+#------------------------------------------------------------------------------
+# Messages and prompts (shared by the phyOS script themes)
+#
+# The theme part above sets: cx (horizontal centre), prompt_y (top of the
+# prompt block), msg_y (message line), u (scale), tc.{red,green,blue}
+# (text colour), dim.{red,green,blue} (secondary text) and the function
+# theme_prompt_active(on), which hides whatever the prompt would cover.
+#------------------------------------------------------------------------------
+
+entry_image = Image("entry.png");
+entry_image = entry_image.Scale(entry_image.GetWidth() * u, entry_image.GetHeight() * u);
+bullet_image = Image("bullet.png");
+bullet_image = bullet_image.Scale(bullet_image.GetWidth() * u, bullet_image.GetHeight() * u);
+
+message_sprite = Sprite();
+message_sprite.SetZ(1000);
+
+prompt.label = Sprite();
+prompt.label.SetZ(1001);
+prompt.entry = Sprite(entry_image);
+prompt.entry.SetZ(1001);
+prompt.entry.SetOpacity(0);
+prompt.text = Sprite();
+prompt.text.SetZ(1002);
+prompt.active = 0;
+prompt.bullets_shown = 0;
+
+entry_x = cx - entry_image.GetWidth() / 2;
+entry_y = prompt_y + 34 * u;
+prompt.entry.SetPosition(entry_x, entry_y, 1001);
+
+fun show_message(text) {
+    local.img = Image.Text(text, dim.red, dim.green, dim.blue);
+    message_sprite.SetImage(img);
+    message_sprite.SetPosition(cx - img.GetWidth() / 2, msg_y, 1000);
+    message_sprite.SetOpacity(1);
+}
+
+fun hide_message(text) {
+    message_sprite.SetOpacity(0);
+}
+
+Plymouth.SetDisplayMessageFunction(show_message);
+Plymouth.SetHideMessageFunction(hide_message);
+
+fun set_prompt_label(text) {
+    local.img = Image.Text(text, tc.red, tc.green, tc.blue);
+    prompt.label.SetImage(img);
+    prompt.label.SetPosition(cx - img.GetWidth() / 2, prompt_y, 1001);
+    prompt.label.SetOpacity(1);
+}
+
+fun open_prompt(text) {
+    if (!prompt.active)
+        theme_prompt_active(1);
+    prompt.active = 1;
+    set_prompt_label(text);
+    prompt.entry.SetOpacity(1);
+}
+
+fun close_prompt() {
+    prompt.active = 0;
+    prompt.label.SetOpacity(0);
+    prompt.entry.SetOpacity(0);
+    prompt.text.SetOpacity(0);
+    for (i = 0; i < prompt.bullets_shown; i++)
+        prompt.bullet[i].SetOpacity(0);
+    theme_prompt_active(0);
+}
+
+fun display_password(text, count) {
+    open_prompt(text);
+    prompt.text.SetOpacity(0);
+    local.step = bullet_image.GetWidth() * 0.9;
+    local.room = Math.Int((entry_image.GetWidth() - 80 * u) / step);
+    if (count > room)
+        count = room;
+    local.x0 = cx - (count * step) / 2;
+    local.y = entry_y + entry_image.GetHeight() / 2 - bullet_image.GetHeight() / 2;
+    for (i = 0; i < count; i++) {
+        if (!prompt.bullet[i])
+            prompt.bullet[i] = Sprite(bullet_image);
+        prompt.bullet[i].SetPosition(x0 + i * step, y, 1002);
+        prompt.bullet[i].SetOpacity(1);
+    }
+    for (i = count; i < prompt.bullets_shown; i++)
+        prompt.bullet[i].SetOpacity(0);
+    if (count > prompt.bullets_shown)
+        prompt.bullets_shown = count;
+}
+
+fun display_question(text, entry) {
+    open_prompt(text);
+    for (i = 0; i < prompt.bullets_shown; i++)
+        prompt.bullet[i].SetOpacity(0);
+    local.img = Image.Text(entry, tc.red, tc.green, tc.blue);
+    prompt.text.SetImage(img);
+    prompt.text.SetPosition(cx - img.GetWidth() / 2,
+                            entry_y + entry_image.GetHeight() / 2 - img.GetHeight() / 2, 1002);
+    prompt.text.SetOpacity(1);
+}
+
+fun display_normal() {
+    if (prompt.active)
+        close_prompt();
+}
+
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayQuestionFunction(display_question);
+Plymouth.SetDisplayNormalFunction(display_normal);

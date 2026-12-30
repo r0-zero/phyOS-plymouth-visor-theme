@@ -1,0 +1,10 @@
+# Pseudo random numbers in [0, 1). Math.Random() returns values near zero on
+# 64-bit builds of Plymouth, so the themes use their own generator.
+rng_state = 20261230;
+
+fun rand() {
+    global.rng_state = global.rng_state * 16807;
+    global.rng_state = global.rng_state - Math.Int(global.rng_state / 2147483647) * 2147483647;
+    return global.rng_state / 2147483647;
+}
+
